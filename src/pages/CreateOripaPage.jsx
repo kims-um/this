@@ -1,11 +1,14 @@
 import React, { useState } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import '../styles/CreateOripaPage.css'
 
 function CreateOripaPage() {
-  const { sellerId } = useParams()
   const navigate = useNavigate()
 
+  const [oripaName, setOripaName] = useState('')
+  const [oripaImage, setOripaImage] = useState('')
+  const [aiPrompt, setAiPrompt] = useState('')
+  const [isGeneratingAI, setIsGeneratingAI] = useState(false)
   const [totalCards, setTotalCards] = useState('')
   const [prizes, setPrizes] = useState([
     { rank: 1, name: '', quantity: '', image: '' }
@@ -46,6 +49,35 @@ function CreateOripaPage() {
     }
   }
 
+  const handleOripaImageUpload = (e) => {
+    const file = e.target.files[0]
+    if (file) {
+      const reader = new FileReader()
+      reader.onloadend = () => {
+        setOripaImage(reader.result)
+      }
+      reader.readAsDataURL(file)
+    }
+  }
+
+  // AI 이미지 생성 (데모용)
+  const generateAIImage = async () => {
+    if (!aiPrompt.trim()) {
+      alert('프롬프트를 입력해주세요!')
+      return
+    }
+
+    setIsGeneratingAI(true)
+    // 실제로는 AI 이미지 생성 API 호출
+    // 데모용으로 플레이스홀더 이미지 사용
+    setTimeout(() => {
+      const randomId = Math.floor(Math.random() * 1000)
+      setOripaImage(`https://picsum.photos/400/400?random=${randomId}`)
+      setIsGeneratingAI(false)
+      alert('AI 이미지가 생성되었습니다!')
+    }, 2000)
+  }
+
   const calculateProbabilities = () => {
     if (!totalCards || totalCards <= 0) return []
 
@@ -72,7 +104,7 @@ function CreateOripaPage() {
     }
 
     alert('오리파가 생성되었습니다! (데모)')
-    navigate(`/seller/${sellerId}`)
+    navigate('/mypage')
   }
 
   const probabilityData = calculateProbabilities()
@@ -81,7 +113,7 @@ function CreateOripaPage() {
   return (
     <div className="create-oripa-page">
       <header className="page-header">
-        <button className="back-btn" onClick={() => navigate(`/seller/${sellerId}`)}>
+        <button className="back-btn" onClick={() => navigate(-1)}>
           ← 취소
         </button>
         <h1>🎲 오리파 생성</h1>
@@ -89,28 +121,70 @@ function CreateOripaPage() {
       </header>
 
       <form className="oripa-form" onSubmit={handleSubmit}>
-        <div className="oripa-settings">
+        {/* 오리파 기본 정보 */}
+        <div className="oripa-basic-info">
           <div className="form-section">
-            <label>총 카드 수</label>
+            <label>오리파 이름</label>
             <input
-              type="number"
-              placeholder="예: 100"
-              value={totalCards}
-              onChange={(e) => setTotalCards(e.target.value)}
+              type="text"
+              placeholder="예: 포켓몬 레전드 오리파"
+              value={oripaName}
+              onChange={(e) => setOripaName(e.target.value)}
               required
-              min="1"
             />
-            <p className="helper-text">전체 오리파 카드 수량</p>
+          </div>
+
+          {/* 오리파 이미지 */}
+          <div className="form-section">
+            <label>오리파 대표 이미지</label>
+            <div className="oripa-image-section">
+              <label className="oripa-image-upload">
+                <div className="oripa-image-preview">
+                  {oripaImage ? (
+                    <img src={oripaImage} alt="오리파 이미지" />
+                  ) : (
+                    <div className="upload-placeholder">
+                      <span>🖼️</span>
+                      <p>이미지 업로드</p>
+                    </div>
+                  )}
+                </div>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleOripaImageUpload}
+                  style={{ display: 'none' }}
+                />
+              </label>
+
+              {/* AI 이미지 생성 */}
+              <div className="ai-generation">
+                <h4>🤖 AI로 이미지 생성</h4>
+                <div className="ai-input-group">
+                  <input
+                    type="text"
+                    placeholder="오리파 이미지 설명 (예: 화려한 포켓몬 카드 배경)"
+                    value={aiPrompt}
+                    onChange={(e) => setAiPrompt(e.target.value)}
+                  />
+                  <button
+                    type="button"
+                    className="ai-generate-btn"
+                    onClick={generateAIImage}
+                    disabled={isGeneratingAI}
+                  >
+                    {isGeneratingAI ? '생성중...' : 'AI 생성'}
+                  </button>
+                </div>
+                <p className="helper-text">원하는 이미지를 텍스트로 설명해주세요</p>
+              </div>
+            </div>
           </div>
         </div>
 
+        {/* 당첨 등급 */}
         <div className="prizes-section">
-          <div className="section-header">
-            <h3>당첨 등급</h3>
-            <button type="button" className="add-prize-btn" onClick={addPrize}>
-              + 등급 추가
-            </button>
-          </div>
+          <h3>당첨 등급</h3>
 
           {prizes.map((prize, index) => (
             <div key={index} className="prize-card">
@@ -182,6 +256,27 @@ function CreateOripaPage() {
               )}
             </div>
           ))}
+
+          {/* 하단 + 버튼 */}
+          <button type="button" className="add-prize-btn-bottom" onClick={addPrize}>
+            + 등급 추가
+          </button>
+        </div>
+
+        {/* 총 수량 - 아래로 이동 */}
+        <div className="total-cards-section">
+          <div className="form-section">
+            <label>총 카드 수</label>
+            <input
+              type="number"
+              placeholder="예: 100"
+              value={totalCards}
+              onChange={(e) => setTotalCards(e.target.value)}
+              required
+              min="1"
+            />
+            <p className="helper-text">전체 오리파 카드 수량</p>
+          </div>
         </div>
 
         {totalCards && (

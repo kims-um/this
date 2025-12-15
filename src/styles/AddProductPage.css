@@ -132,3 +132,40 @@
 .submit-btn:active {
   transform: translateY(0);
 }
+
+.serial-number-group {
+  display: flex;
+  gap: 10px;
+}
+
+.serial-number-group input {
+  flex: 1;
+}
+
+.generate-btn {
+  padding: 12px 20px;
+  background: #4CAF50;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: all 0.2s;
+}
+
+.generate-btn:hover {
+  background: #45a049;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
+}
+
+.generate-btn:active {
+  transform: translateY(0);
+}
+
+.helper-text {
+  font-size: 0.85rem;
+  color: #999;
+  margin-top: 6px;
+}

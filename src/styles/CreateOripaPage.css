@@ -240,3 +240,223 @@
   transform: none;
   box-shadow: none;
 }
+
+/* 오리파 기본 정보 */
+.oripa-basic-info {
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.oripa-basic-info .form-section {
+  margin-bottom: 20px;
+}
+
+.oripa-basic-info .form-section:last-child {
+  margin-bottom: 0;
+}
+
+.oripa-basic-info label {
+  display: block;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+}
+
+.oripa-basic-info input {
+  width: 100%;
+  padding: 12px;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  font-size: 1rem;
+  transition: border-color 0.2s;
+}
+
+.oripa-basic-info input:focus {
+  outline: none;
+  border-color: #667eea;
+}
+
+/* 오리파 이미지 섹션 */
+.oripa-image-section {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  gap: 20px;
+}
+
+.oripa-image-upload {
+  cursor: pointer;
+  display: block;
+}
+
+.oripa-image-preview {
+  width: 200px;
+  height: 200px;
+  border: 3px dashed #ccc;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #f8f9fa;
+  transition: border-color 0.2s;
+}
+
+.oripa-image-upload:hover .oripa-image-preview {
+  border-color: #667eea;
+}
+
+.oripa-image-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.upload-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: #999;
+}
+
+.upload-placeholder span {
+  font-size: 3rem;
+  margin-bottom: 8px;
+}
+
+.upload-placeholder p {
+  font-size: 0.9rem;
+}
+
+/* AI 이미지 생성 */
+.ai-generation {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.ai-generation h4 {
+  font-size: 1rem;
+  color: #333;
+  margin-bottom: 10px;
+}
+
+.ai-input-group {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.ai-input-group input {
+  flex: 1;
+  padding: 10px;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  font-size: 0.95rem;
+}
+
+.ai-input-group input:focus {
+  outline: none;
+  border-color: #667eea;
+}
+
+.ai-generate-btn {
+  padding: 10px 20px;
+  background: linear-gradient(135deg, #FF6B6B 0%, #FF8E53 100%);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: all 0.2s;
+}
+
+.ai-generate-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(255, 107, 107, 0.3);
+}
+
+.ai-generate-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* 하단 + 버튼 */
+.add-prize-btn-bottom {
+  width: 100%;
+  background: #4CAF50;
+  color: white;
+  padding: 16px;
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 700;
+  transition: all 0.3s;
+  margin-top: 10px;
+  box-shadow: 0 2px 8px rgba(76, 175, 80, 0.2);
+}
+
+.add-prize-btn-bottom:hover {
+  background: #45a049;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(76, 175, 80, 0.3);
+}
+
+.add-prize-btn-bottom:active {
+  transform: translateY(0);
+}
+
+.prizes-section h3 {
+  font-size: 1.3rem;
+  color: #333;
+  margin-bottom: 15px;
+}
+
+/* 총 카드 수 섹션 */
+.total-cards-section {
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.total-cards-section .form-section {
+  margin: 0;
+}
+
+.total-cards-section label {
+  display: block;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+}
+
+.total-cards-section input {
+  width: 100%;
+  padding: 12px;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  font-size: 1rem;
+  transition: border-color 0.2s;
+}
+
+.total-cards-section input:focus {
+  outline: none;
+  border-color: #667eea;
+}
+
+@media (max-width: 640px) {
+  .oripa-image-section {
+    grid-template-columns: 1fr;
+  }
+
+  .oripa-image-preview {
+    width: 100%;
+    max-width: 300px;
+    margin: 0 auto;
+  }
+}

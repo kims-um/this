@@ -1,13 +1,13 @@
 import React, { useState } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { useLocalStorage } from '../hooks/useLocalStorage'
-import { initialProducts, CARD_RARITIES, CARD_CONDITIONS } from '../utils/initialData'
+import { initialProducts, CARD_RARITIES, CARD_CONDITIONS, CARD_GRADING_COMPANIES } from '../utils/initialData'
 import '../styles/AddProductPage.css'
 
 function AddProductPage() {
-  const { sellerId } = useParams()
   const navigate = useNavigate()
   const [products, setProducts] = useLocalStorage('products', initialProducts)
+  const [profile] = useLocalStorage('userProfile', { name: '카드 수집가' })
 
   const [formData, setFormData] = useState({
     name: '',
@@ -16,6 +16,9 @@ function AddProductPage() {
     quantity: '',
     rarity: 'common',
     condition: 'mint',
+    grading: 'none',
+    gradingScore: '',
+    serialNumber: '',
     description: ''
   })
 
@@ -30,6 +33,14 @@ function AddProductPage() {
     }
   }
 
+  // 시리얼넘버 자동 생성 (데모용)
+  const generateSerialNumber = () => {
+    const prefix = formData.grading.toUpperCase()
+    const random = Math.floor(Math.random() * 100000000).toString().padStart(8, '0')
+    const serialNumber = `${prefix !== 'NONE' ? prefix : 'CARD'}-${random}`
+    setFormData({ ...formData, serialNumber })
+  }
+
   const handleSubmit = (e) => {
     e.preventDefault()
 
@@ -37,7 +48,8 @@ function AddProductPage() {
 
     const newProduct = {
       id: Date.now().toString(),
-      sellerId,
+      sellerId: 'my-cards', // 내 카드로 저장
+      sellerName: profile.name,
       name: formData.name,
       image: formData.image || 'https://via.placeholder.com/300x400?text=Card',
       price: parseInt(formData.price),
@@ -46,18 +58,22 @@ function AddProductPage() {
       rarityName: rarity.name,
       rarityColor: rarity.color,
       condition: formData.condition,
+      grading: formData.grading,
+      gradingScore: formData.gradingScore ? parseFloat(formData.gradingScore) : null,
+      serialNumber: formData.serialNumber,
       description: formData.description,
       createdAt: new Date().toISOString()
     }
 
     setProducts([...products, newProduct])
-    navigate(`/seller/${sellerId}`)
+    alert('카드가 등록되었습니다!')
+    navigate('/mypage')
   }
 
   return (
     <div className="add-product-page">
       <header className="page-header">
-        <button className="back-btn" onClick={() => navigate(`/seller/${sellerId}`)}>
+        <button className="back-btn" onClick={() => navigate(-1)}>
           ← 취소
         </button>
         <h1>카드 등록</h1>
@@ -151,6 +167,59 @@ function AddProductPage() {
               ))}
             </select>
           </div>
+        </div>
+
+        {/* 등급 섹션 */}
+        <div className="form-row">
+          <div className="form-section">
+            <label>등급 회사</label>
+            <select
+              value={formData.grading}
+              onChange={(e) => setFormData({ ...formData, grading: e.target.value })}
+            >
+              {CARD_GRADING_COMPANIES.map(company => (
+                <option key={company.id} value={company.id}>
+                  {company.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {formData.grading !== 'none' && (
+            <div className="form-section">
+              <label>등급 점수</label>
+              <input
+                type="number"
+                placeholder="10"
+                value={formData.gradingScore}
+                onChange={(e) => setFormData({ ...formData, gradingScore: e.target.value })}
+                step="0.5"
+                min="1"
+                max="10"
+              />
+            </div>
+          )}
+        </div>
+
+        {/* 시리얼넘버 섹션 */}
+        <div className="form-section">
+          <label>시리얼넘버</label>
+          <div className="serial-number-group">
+            <input
+              type="text"
+              placeholder="시리얼넘버 입력 또는 자동생성"
+              value={formData.serialNumber}
+              onChange={(e) => setFormData({ ...formData, serialNumber: e.target.value })}
+            />
+            <button
+              type="button"
+              className="generate-btn"
+              onClick={generateSerialNumber}
+            >
+              자동생성
+            </button>
+          </div>
+          <p className="helper-text">시리얼넘버를 입력하거나 자동생성 버튼을 눌러주세요</p>
         </div>
 
         <div className="form-section">

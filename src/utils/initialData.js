@@ -49,6 +49,14 @@ export const CARD_CONDITIONS = [
   { id: 'played', name: '플레이드' }
 ]
 
+export const CARD_GRADING_COMPANIES = [
+  { id: 'none', name: '등급 없음' },
+  { id: 'psa', name: 'PSA' },
+  { id: 'bgs', name: 'BGS' },
+  { id: 'cgc', name: 'CGC' },
+  { id: 'brg', name: 'BRG' }
+]
+
 export const initialProducts = []
 
 export const initialWishlist = []
