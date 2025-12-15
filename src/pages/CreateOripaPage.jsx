@@ -1,9 +1,11 @@
 import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useLocalStorage } from '../hooks/useLocalStorage'
 import '../styles/CreateOripaPage.css'
 
 function CreateOripaPage() {
   const navigate = useNavigate()
+  const [oripas, setOripas] = useLocalStorage('myOripas', [])
 
   const [oripaName, setOripaName] = useState('')
   const [oripaImage, setOripaImage] = useState('')
@@ -103,8 +105,18 @@ function CreateOripaPage() {
       return
     }
 
-    alert('오리파가 생성되었습니다! (데모)')
-    navigate('/mypage')
+    const newOripa = {
+      id: Date.now().toString(),
+      name: oripaName,
+      image: oripaImage || 'https://via.placeholder.com/400x400?text=Oripa',
+      totalCards: total,
+      prizes: prizes,
+      createdAt: new Date().toISOString()
+    }
+
+    setOripas([...oripas, newOripa])
+    alert('오리파가 생성되었습니다!')
+    navigate('/my-oripas')
   }
 
   const probabilityData = calculateProbabilities()

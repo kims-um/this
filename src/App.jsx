@@ -6,10 +6,16 @@ import HomePage from './pages/HomePage'
 import MapPage from './pages/MapPage'
 import RegisterPage from './pages/RegisterPage'
 import MyPage from './pages/MyPage'
+import SettingsPage from './pages/SettingsPage'
+import MyProductsPage from './pages/MyProductsPage'
+import WishlistPage from './pages/WishlistPage'
+import MyOripassPage from './pages/MyOripassPage'
+import SettlementPage from './pages/SettlementPage'
 import SellerDetailPage from './pages/SellerDetailPage'
 import ProductDetailPage from './pages/ProductDetailPage'
 import AddProductPage from './pages/AddProductPage'
 import CreateOripaPage from './pages/CreateOripaPage'
+import EditOripaPage from './pages/EditOripaPage'
 import BottomNav from './components/BottomNav'
 
 function App() {
@@ -50,6 +56,36 @@ function App() {
             </ProtectedRoute>
           } />
 
+          <Route path="/settings" element={
+            <ProtectedRoute>
+              <SettingsPage />
+            </ProtectedRoute>
+          } />
+
+          <Route path="/my-products" element={
+            <ProtectedRoute>
+              <MyProductsPage />
+            </ProtectedRoute>
+          } />
+
+          <Route path="/wishlist" element={
+            <ProtectedRoute>
+              <WishlistPage />
+            </ProtectedRoute>
+          } />
+
+          <Route path="/my-oripas" element={
+            <ProtectedRoute>
+              <MyOripassPage />
+            </ProtectedRoute>
+          } />
+
+          <Route path="/settlement" element={
+            <ProtectedRoute>
+              <SettlementPage />
+            </ProtectedRoute>
+          } />
+
           <Route path="/seller/:sellerId" element={
             <ProtectedRoute>
               <SellerDetailPage />
@@ -71,6 +107,12 @@ function App() {
           <Route path="/create-oripa" element={
             <ProtectedRoute>
               <CreateOripaPage />
+            </ProtectedRoute>
+          } />
+
+          <Route path="/edit-oripa/:oripaId" element={
+            <ProtectedRoute>
+              <EditOripaPage />
             </ProtectedRoute>
           } />
         </Routes>

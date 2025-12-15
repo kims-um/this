@@ -9,6 +9,7 @@ function AddProductPage() {
   const [products, setProducts] = useLocalStorage('products', initialProducts)
   const [profile] = useLocalStorage('userProfile', { name: '카드 수집가' })
 
+  const [cardType, setCardType] = useState('normal') // 'normal' or 'graded'
   const [formData, setFormData] = useState({
     name: '',
     image: '',
@@ -16,11 +17,13 @@ function AddProductPage() {
     quantity: '',
     rarity: 'common',
     condition: 'mint',
-    grading: 'none',
+    grading: 'psa',
     gradingScore: '',
     serialNumber: '',
     description: ''
   })
+
+  const [isFetching, setIsFetching] = useState(false)
 
   const handleImageUpload = (e) => {
     const file = e.target.files[0]
@@ -33,12 +36,36 @@ function AddProductPage() {
     }
   }
 
-  // 시리얼넘버 자동 생성 (데모용)
-  const generateSerialNumber = () => {
-    const prefix = formData.grading.toUpperCase()
-    const random = Math.floor(Math.random() * 100000000).toString().padStart(8, '0')
-    const serialNumber = `${prefix !== 'NONE' ? prefix : 'CARD'}-${random}`
-    setFormData({ ...formData, serialNumber })
+  // Cert 조회 (데모용 - 실제로는 API 호출)
+  const fetchCertData = async () => {
+    if (!formData.grading || formData.grading === 'none') {
+      alert('등급사를 선택해주세요!')
+      return
+    }
+
+    if (!formData.serialNumber) {
+      alert('시리얼넘버를 입력해주세요!')
+      return
+    }
+
+    setIsFetching(true)
+
+    // 실제로는 cert API 호출
+    // 데모용으로 2초 후 랜덤 데이터 반환
+    setTimeout(() => {
+      const randomScore = (Math.random() * 3 + 7).toFixed(1) // 7.0 ~ 10.0
+      const randomId = Math.floor(Math.random() * 1000)
+
+      setFormData({
+        ...formData,
+        gradingScore: randomScore,
+        image: `https://picsum.photos/300/400?random=${randomId}`,
+        name: formData.name || `${formData.grading.toUpperCase()} ${randomScore} 등급 카드`
+      })
+
+      setIsFetching(false)
+      alert('Cert 정보를 불러왔습니다!')
+    }, 2000)
   }
 
   const handleSubmit = (e) => {
@@ -48,8 +75,9 @@ function AddProductPage() {
 
     const newProduct = {
       id: Date.now().toString(),
-      sellerId: 'my-cards', // 내 카드로 저장
+      sellerId: 'my-cards',
       sellerName: profile.name,
+      cardType,
       name: formData.name,
       image: formData.image || 'https://via.placeholder.com/300x400?text=Card',
       price: parseInt(formData.price),
@@ -58,9 +86,9 @@ function AddProductPage() {
       rarityName: rarity.name,
       rarityColor: rarity.color,
       condition: formData.condition,
-      grading: formData.grading,
-      gradingScore: formData.gradingScore ? parseFloat(formData.gradingScore) : null,
-      serialNumber: formData.serialNumber,
+      grading: cardType === 'graded' ? formData.grading : 'none',
+      gradingScore: cardType === 'graded' && formData.gradingScore ? parseFloat(formData.gradingScore) : null,
+      serialNumber: cardType === 'graded' ? formData.serialNumber : '',
       description: formData.description,
       createdAt: new Date().toISOString()
     }
@@ -81,38 +109,178 @@ function AddProductPage() {
       </header>
 
       <form className="product-form" onSubmit={handleSubmit}>
-        <div className="form-section">
-          <label className="image-upload-label">
-            <div className="image-preview">
-              {formData.image ? (
-                <img src={formData.image} alt="Preview" />
-              ) : (
-                <div className="upload-placeholder">
-                  <span>📷</span>
-                  <p>카드 이미지 업로드</p>
-                </div>
-              )}
+        {/* 카드 타입 선택 */}
+        <div className="card-type-selector">
+          <button
+            type="button"
+            className={`type-btn ${cardType === 'normal' ? 'active' : ''}`}
+            onClick={() => setCardType('normal')}
+          >
+            일반 카드
+          </button>
+          <button
+            type="button"
+            className={`type-btn ${cardType === 'graded' ? 'active' : ''}`}
+            onClick={() => setCardType('graded')}
+          >
+            등급 카드
+          </button>
+        </div>
+
+        {cardType === 'graded' ? (
+          /* 등급 카드 입력 */
+          <>
+            <div className="form-section">
+              <label>등급 회사</label>
+              <select
+                value={formData.grading}
+                onChange={(e) => setFormData({ ...formData, grading: e.target.value })}
+              >
+                {CARD_GRADING_COMPANIES.filter(c => c.id !== 'none').map(company => (
+                  <option key={company.id} value={company.id}>
+                    {company.name}
+                  </option>
+                ))}
+              </select>
             </div>
-            <input
-              type="file"
-              accept="image/*"
-              onChange={handleImageUpload}
-              style={{ display: 'none' }}
-            />
-          </label>
-        </div>
 
-        <div className="form-section">
-          <label>카드명</label>
-          <input
-            type="text"
-            placeholder="예: 리자몽 V-MAX"
-            value={formData.name}
-            onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-            required
-          />
-        </div>
+            <div className="form-section">
+              <label>시리얼넘버</label>
+              <div className="serial-number-group">
+                <input
+                  type="text"
+                  placeholder="시리얼넘버 입력"
+                  value={formData.serialNumber}
+                  onChange={(e) => setFormData({ ...formData, serialNumber: e.target.value })}
+                  required
+                />
+                <button
+                  type="button"
+                  className="fetch-cert-btn"
+                  onClick={fetchCertData}
+                  disabled={isFetching}
+                >
+                  {isFetching ? '조회중...' : 'Cert 조회'}
+                </button>
+              </div>
+              <p className="helper-text">등급사와 시리얼넘버를 입력하고 Cert 조회를 눌러주세요</p>
+            </div>
 
+            <div className="form-section">
+              <label className="image-upload-label">
+                <div className="image-preview">
+                  {formData.image ? (
+                    <img src={formData.image} alt="Preview" />
+                  ) : (
+                    <div className="upload-placeholder">
+                      <span>📷</span>
+                      <p>Cert 조회 시 자동 입력</p>
+                    </div>
+                  )}
+                </div>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleImageUpload}
+                  style={{ display: 'none' }}
+                />
+              </label>
+            </div>
+
+            <div className="form-section">
+              <label>등급 점수</label>
+              <input
+                type="number"
+                placeholder="Cert 조회 시 자동 입력"
+                value={formData.gradingScore}
+                onChange={(e) => setFormData({ ...formData, gradingScore: e.target.value })}
+                step="0.1"
+                min="1"
+                max="10"
+                required
+                readOnly
+              />
+            </div>
+
+            <div className="form-section">
+              <label>카드명</label>
+              <input
+                type="text"
+                placeholder="예: 리자몽 V-MAX"
+                value={formData.name}
+                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                required
+              />
+            </div>
+          </>
+        ) : (
+          /* 일반 카드 입력 */
+          <>
+            <div className="form-section">
+              <label className="image-upload-label">
+                <div className="image-preview">
+                  {formData.image ? (
+                    <img src={formData.image} alt="Preview" />
+                  ) : (
+                    <div className="upload-placeholder">
+                      <span>📷</span>
+                      <p>카드 이미지 업로드</p>
+                    </div>
+                  )}
+                </div>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleImageUpload}
+                  style={{ display: 'none' }}
+                />
+              </label>
+            </div>
+
+            <div className="form-section">
+              <label>카드명</label>
+              <input
+                type="text"
+                placeholder="예: 리자몽 V-MAX"
+                value={formData.name}
+                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                required
+              />
+            </div>
+
+            <div className="form-row">
+              <div className="form-section">
+                <label>레어도</label>
+                <select
+                  value={formData.rarity}
+                  onChange={(e) => setFormData({ ...formData, rarity: e.target.value })}
+                >
+                  {CARD_RARITIES.map(rarity => (
+                    <option key={rarity.id} value={rarity.id}>
+                      {rarity.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="form-section">
+                <label>상태</label>
+                <select
+                  value={formData.condition}
+                  onChange={(e) => setFormData({ ...formData, condition: e.target.value })}
+                >
+                  {CARD_CONDITIONS.map(condition => (
+                    <option key={condition.id} value={condition.id}>
+                      {condition.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          </>
+        )}
+
+        {/* 공통 입력 필드 */}
         <div className="form-row">
           <div className="form-section">
             <label>가격 (원)</label>
@@ -137,89 +305,6 @@ function AddProductPage() {
               min="1"
             />
           </div>
-        </div>
-
-        <div className="form-row">
-          <div className="form-section">
-            <label>레어도</label>
-            <select
-              value={formData.rarity}
-              onChange={(e) => setFormData({ ...formData, rarity: e.target.value })}
-            >
-              {CARD_RARITIES.map(rarity => (
-                <option key={rarity.id} value={rarity.id}>
-                  {rarity.name}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="form-section">
-            <label>상태</label>
-            <select
-              value={formData.condition}
-              onChange={(e) => setFormData({ ...formData, condition: e.target.value })}
-            >
-              {CARD_CONDITIONS.map(condition => (
-                <option key={condition.id} value={condition.id}>
-                  {condition.name}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-
-        {/* 등급 섹션 */}
-        <div className="form-row">
-          <div className="form-section">
-            <label>등급 회사</label>
-            <select
-              value={formData.grading}
-              onChange={(e) => setFormData({ ...formData, grading: e.target.value })}
-            >
-              {CARD_GRADING_COMPANIES.map(company => (
-                <option key={company.id} value={company.id}>
-                  {company.name}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {formData.grading !== 'none' && (
-            <div className="form-section">
-              <label>등급 점수</label>
-              <input
-                type="number"
-                placeholder="10"
-                value={formData.gradingScore}
-                onChange={(e) => setFormData({ ...formData, gradingScore: e.target.value })}
-                step="0.5"
-                min="1"
-                max="10"
-              />
-            </div>
-          )}
-        </div>
-
-        {/* 시리얼넘버 섹션 */}
-        <div className="form-section">
-          <label>시리얼넘버</label>
-          <div className="serial-number-group">
-            <input
-              type="text"
-              placeholder="시리얼넘버 입력 또는 자동생성"
-              value={formData.serialNumber}
-              onChange={(e) => setFormData({ ...formData, serialNumber: e.target.value })}
-            />
-            <button
-              type="button"
-              className="generate-btn"
-              onClick={generateSerialNumber}
-            >
-              자동생성
-            </button>
-          </div>
-          <p className="helper-text">시리얼넘버를 입력하거나 자동생성 버튼을 눌러주세요</p>
         </div>
 
         <div className="form-section">

@@ -1,39 +1,37 @@
-import React, { useState } from 'react'
+import React from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useLocalStorage } from '../hooks/useLocalStorage'
+import { initialProducts, initialWishlist } from '../utils/initialData'
 import '../styles/MyPage.css'
 
 function MyPage() {
   const navigate = useNavigate()
   const [isLoggedIn, setIsLoggedIn] = useLocalStorage('isLoggedIn', false)
-  const [profile, setProfile] = useLocalStorage('userProfile', {
+  const [profile] = useLocalStorage('userProfile', {
     name: '카드 수집가',
     bio: '트레이딩 카드를 사랑하는 수집가입니다',
-    image: 'https://via.placeholder.com/150?text=Profile'
+    image: 'https://via.placeholder.com/150?text=Profile',
+    sns: {
+      instagram: '',
+      twitter: '',
+      youtube: ''
+    }
   })
 
-  const [isEditing, setIsEditing] = useState(false)
-  const [editForm, setEditForm] = useState(profile)
+  const [products] = useLocalStorage('products', initialProducts)
+  const [wishlist] = useLocalStorage('wishlist', initialWishlist)
 
-  const handleImageUpload = (e) => {
-    const file = e.target.files[0]
-    if (file) {
-      const reader = new FileReader()
-      reader.onloadend = () => {
-        setEditForm({ ...editForm, image: reader.result })
-      }
-      reader.readAsDataURL(file)
-    }
-  }
+  // 내 판매 상품
+  const myProducts = products.filter(p => p.sellerId === 'my-cards')
 
-  const handleSave = () => {
-    setProfile(editForm)
-    setIsEditing(false)
-  }
+  // 찜한 상품
+  const wishlistedProducts = products.filter(p => wishlist.includes(p.id))
 
-  const handleCancel = () => {
-    setEditForm(profile)
-    setIsEditing(false)
+  // 정산 정보 (데모 데이터)
+  const settlementInfo = {
+    totalSales: 1250000,
+    pendingAmount: 350000,
+    completedAmount: 900000
   }
 
   const handleLogout = () => {
@@ -47,89 +45,127 @@ function MyPage() {
     <div className="mypage">
       <header className="mypage-header">
         <h1>👤 마이페이지</h1>
+        <button className="settings-btn" onClick={() => navigate('/settings')}>
+          ⚙️
+        </button>
       </header>
 
       <div className="mypage-content">
         {/* 프로필 섹션 */}
-        <section className="profile-section">
-          {isEditing ? (
-            <>
-              <label className="profile-image-edit">
-                <img src={editForm.image} alt="Profile" className="profile-image" />
-                <div className="image-edit-overlay">
-                  <span>📷</span>
-                  <p>사진 변경</p>
-                </div>
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={handleImageUpload}
-                  style={{ display: 'none' }}
-                />
-              </label>
-
-              <div className="profile-edit-form">
-                <div className="form-group">
-                  <label>이름</label>
-                  <input
-                    type="text"
-                    value={editForm.name}
-                    onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
-                  />
-                </div>
-
-                <div className="form-group">
-                  <label>소개</label>
-                  <textarea
-                    value={editForm.bio}
-                    onChange={(e) => setEditForm({ ...editForm, bio: e.target.value })}
-                    rows="3"
-                  />
-                </div>
-
-                <div className="edit-buttons">
-                  <button className="cancel-btn" onClick={handleCancel}>
-                    취소
-                  </button>
-                  <button className="save-btn" onClick={handleSave}>
-                    저장
-                  </button>
-                </div>
-              </div>
-            </>
-          ) : (
-            <>
-              <img src={profile.image} alt="Profile" className="profile-image" />
+        <section className="profile-card">
+          <div className="profile-top">
+            <img src={profile.image} alt="Profile" className="profile-image" />
+            <div className="profile-info">
               <h2>{profile.name}</h2>
               <p className="profile-bio">{profile.bio}</p>
-              <button className="edit-profile-btn" onClick={() => setIsEditing(true)}>
-                프로필 수정
-              </button>
-            </>
-          )}
+            </div>
+          </div>
+
+          {/* SNS 링크 */}
+          <div className="sns-links">
+            {profile.sns?.instagram && (
+              <a href={profile.sns.instagram} target="_blank" rel="noopener noreferrer" className="sns-link">
+                📷 Instagram
+              </a>
+            )}
+            {profile.sns?.twitter && (
+              <a href={profile.sns.twitter} target="_blank" rel="noopener noreferrer" className="sns-link">
+                🐦 Twitter
+              </a>
+            )}
+            {profile.sns?.youtube && (
+              <a href={profile.sns.youtube} target="_blank" rel="noopener noreferrer" className="sns-link">
+                📺 YouTube
+              </a>
+            )}
+          </div>
         </section>
 
-        {/* 메뉴 섹션 */}
-        <section className="menu-section">
-          <div className="menu-item" onClick={() => navigate('/mypage/cards')}>
-            <span className="menu-icon">🎴</span>
-            <span className="menu-label">내 카드</span>
-            <span className="menu-arrow">›</span>
+        {/* 찜한 카드 */}
+        <section className="section-card">
+          <div className="section-header">
+            <h3>💖 찜한 카드 ({wishlistedProducts.length})</h3>
+            <button className="view-all-btn" onClick={() => navigate('/wishlist')}>
+              전체보기 ›
+            </button>
           </div>
-
-          <div className="menu-item" onClick={() => navigate('/mypage/oripas')}>
-            <span className="menu-icon">🎲</span>
-            <span className="menu-label">내 오리파</span>
-            <span className="menu-arrow">›</span>
+          <div className="cards-grid">
+            {wishlistedProducts.slice(0, 4).map(product => (
+              <div key={product.id} className="card-item" onClick={() => navigate(`/product/${product.id}`)}>
+                <img src={product.image} alt={product.name} />
+                <p className="card-name">{product.name}</p>
+                <p className="card-price">{product.price.toLocaleString()}원</p>
+              </div>
+            ))}
+            {wishlistedProducts.length === 0 && (
+              <p className="empty-message">찜한 카드가 없습니다</p>
+            )}
           </div>
+        </section>
 
-          <div className="menu-item" onClick={() => navigate('/mypage/wishlist')}>
-            <span className="menu-icon">💖</span>
-            <span className="menu-label">찜한 카드</span>
-            <span className="menu-arrow">›</span>
+        {/* 판매 중인 상품 */}
+        <section className="section-card">
+          <div className="section-header">
+            <h3>🎴 판매 중인 상품 ({myProducts.length})</h3>
+            <button className="view-all-btn" onClick={() => navigate('/my-products')}>
+              전체보기 ›
+            </button>
           </div>
+          <div className="cards-grid">
+            {myProducts.slice(0, 4).map(product => (
+              <div key={product.id} className="card-item" onClick={() => navigate(`/product/${product.id}`)}>
+                <img src={product.image} alt={product.name} />
+                <p className="card-name">{product.name}</p>
+                <p className="card-price">{product.price.toLocaleString()}원</p>
+                {product.cardType === 'graded' && (
+                  <span className="graded-badge">{product.grading?.toUpperCase()} {product.gradingScore}</span>
+                )}
+              </div>
+            ))}
+            {myProducts.length === 0 && (
+              <p className="empty-message">판매 중인 상품이 없습니다</p>
+            )}
+          </div>
+        </section>
 
-          <div className="menu-item" onClick={() => navigate('/mypage/settings')}>
+        {/* 내 오리파 */}
+        <section className="section-card">
+          <div className="section-header">
+            <h3>🎲 내 오리파 (0)</h3>
+            <button className="view-all-btn" onClick={() => navigate('/my-oripas')}>
+              전체보기 ›
+            </button>
+          </div>
+          <div className="oripas-grid">
+            <p className="empty-message">생성한 오리파가 없습니다</p>
+          </div>
+        </section>
+
+        {/* 정산 정보 */}
+        <section className="settlement-card">
+          <h3>💰 정산 정보</h3>
+          <div className="settlement-grid">
+            <div className="settlement-item">
+              <span className="settlement-label">총 판매액</span>
+              <span className="settlement-value">{settlementInfo.totalSales.toLocaleString()}원</span>
+            </div>
+            <div className="settlement-item">
+              <span className="settlement-label">정산 대기</span>
+              <span className="settlement-value pending">{settlementInfo.pendingAmount.toLocaleString()}원</span>
+            </div>
+            <div className="settlement-item">
+              <span className="settlement-label">정산 완료</span>
+              <span className="settlement-value completed">{settlementInfo.completedAmount.toLocaleString()}원</span>
+            </div>
+          </div>
+          <button className="settlement-detail-btn" onClick={() => navigate('/settlement')}>
+            상세 내역 보기
+          </button>
+        </section>
+
+        {/* 메뉴 */}
+        <section className="menu-card">
+          <div className="menu-item" onClick={() => navigate('/settings')}>
             <span className="menu-icon">⚙️</span>
             <span className="menu-label">설정</span>
             <span className="menu-arrow">›</span>
